@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Email Forensics AI{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo"><i class="fas fa-shield-halved"></i><span>ForensicAI</span></div>
+            <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar"><i class="fas fa-bars"></i></button>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint=='index' %}active{% endif %}"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+            <li><a href="{{ url_for('upload') }}" class="nav-link {% if request.endpoint=='upload' %}active{% endif %}"><i class="fas fa-upload"></i><span>Analyze Email</span></a></li>
+            <li><a href="{{ url_for('history') }}" class="nav-link {% if request.endpoint=='history' %}active{% endif %}"><i class="fas fa-clock-rotate-left"></i><span>History</span></a></li>
+            <li><a href="{{ url_for('audit_log') }}" class="nav-link {% if request.endpoint=='audit_log' %}active{% endif %}"><i class="fas fa-file-shield"></i><span>Audit Log</span></a></li>
+            <li><a href="{{ url_for('visualizations') }}" class="nav-link {% if request.endpoint=='visualizations' %}active{% endif %}"><i class="fas fa-chart-line"></i><span>Visualizations</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="system-status"><span class="status-dot online"></span><span>System Online</span></div>
+            <div class="version">v1.0.0</div>
+        </div>
+    </nav>
+
+    <main class="main-content" id="mainContent">
+        <header class="top-bar">
+            <div class="page-title">
+                <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+                <p class="breadcrumb">{% block breadcrumb %}Home{% endblock %}</p>
+            </div>
+            <div class="top-bar-actions">
+                <button class="theme-toggle" id="themeToggle" title="Toggle Theme"><i class="fas fa-moon"></i></button>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-container">
+            {% for cat, msg in messages %}
+            <div class="flash-message flash-{{ cat }}">
+                <i class="fas {% if cat=='success' %}fa-check-circle{% elif cat=='error' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %}"></i>
+                <span>{{ msg }}</span>
+                <button class="flash-close" onclick="this.parentElement.remove()" title="Close"><i class="fas fa-times"></i></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="content-wrapper">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"><div class="spinner-ring"></div><p id="loadingText">Analyzing...</p></div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

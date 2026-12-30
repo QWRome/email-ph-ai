@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Results - Email Forensics AI{% endblock %}
+{% block page_title %}Analysis Results{% endblock %}
+{% block breadcrumb %}Home / Results{% endblock %}
+
+{% block content %}
+<div class="results-container">
+    <!-- Verdict Banner -->
+    <div class="verdict-banner {% if result.verdict=='Phishing' %}verdict-phishing{% else %}verdict-legitimate{% endif %}">
+        <div class="verdict-icon">{% if result.verdict=='Phishing' %}<i class="fas fa-skull-crossbones"></i>{% else %}<i class="fas fa-shield-check"></i>{% endif %}</div>
+        <div class="verdict-info"><h2>{{ result.verdict|upper }}</h2><p>Confidence: {{ result.confidence }}% &bull; Risk: {{ result.risk_level }}</p></div>
+        <div class="verdict-score"><div class="score-circle {% if result.confidence|float > 75 %}score-high{% elif result.confidence|float > 50 %}score-medium{% else %}score-low{% endif %}"><span class="score-value">{{ result.confidence }}%</span></div></div>
+    </div>
+
+    <div class="results-grid">
+        <!-- Email Summary -->
+        <div class="card">
+            <div class="card-header"><h2><i class="fas fa-envelope"></i> Email Summary</h2></div>
+            <div class="card-body">
+                <div class="detail-list">
+                    <div class="detail-item"><span class="detail-label">Subject:</span><span class="detail-value">{{ result.subject }}</span></div>
+                    <div class="detail-item"><span class="detail-label">From:</span><span class="detail-value">{{ result.sender }}</span></div>
+                    <div class="detail-item"><span class="detail-label">To:</span><span class="detail-value">{{ result.recipient }}</span></div>
+                    <div class="detail-item"><span class="detail-label">Date:</span><span class="detail-value">{{ result.date }}</span></div>
+                    <div class="detail-item"><span class="detail-label">SHA256:</span><span class="detail-value mono">{{ result.sha256 or 'N/A' }}</span></div>
+                    <div class="detail-item"><span class="detail-label">Case ID:</span><span class="detail-value">{{ result.case_id }}</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Risk Breakdown -->
+        <div class="card">
+            <div class="card-header"><h2><i class="fas fa-chart-bar"></i> Risk Breakdown</h2></div>
+            <div class="card-body">
+                {% if result.risk_scores %}
+                <div class="risk-bars">
+                    {% for cat, score in result.risk_scores.items() %}
+                    <div class="risk-bar-item">
+                        <div class="risk-bar-header"><span>{{ cat }}</span><span>{{ score }}%</span></div>
+                        <div class="risk-bar"><div class="risk-bar-fill {% if score|int > 70 %}bar-danger{% elif score|int > 40 %}bar-warning{% else %}bar-safe{% endif %}" style="width:{{ score }}%"></div></div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}<p class="text-muted">No risk data.</p>{% endif %}
+            </div>
+        </div>
+
+        <!-- IOCs -->
+        <div class="card full-width">
+            <div class="card-header"><h2><i class="fas fa-biohazard"></i> Indicators of Compromise</h2></div>
+            <div class="card-body">
+                {% if result.iocs and result.iocs|length > 0 %}
+                <div class="ioc-grid">
+                    {% for ioc in result.iocs %}
+                    <div class="ioc-item severity-{{ ioc.severity|lower }}">
+                        <div class="ioc-header">
+                            <span class="ioc-type"><i class="fas {% if ioc.type=='URL' %}fa-link{% elif ioc.type=='IP' %}fa-network-wired{% elif ioc.type=='Domain' %}fa-globe{% else %}fa-flag{% endif %}"></i> {{ ioc.type }}</span>
+                            <span class="badge badge-{{ ioc.severity|lower }}">{{ ioc.severity }}</span>
+                        </div>
+                        <div class="ioc-value">{{ ioc.value }}</div>
+                        <div class="ioc-desc">{{ ioc.description }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}<div class="empty-state small"><i class="fas fa-check-circle"></i><p>No IOCs detected.</p></div>{% endif %}
+            </div>
+        </div>
+
+        <!-- Phishing Indicators -->
+        <div class="card">
+            <div class="card-header"><h2><i class="fas fa-flag"></i> Phishing Indicators</h2></div>
+            <div class="card-body">
+                {% if result.phishing_indicators and result.phishing_indicators|length > 0 %}
+                <ul class="indicator-list">
+                    {% for ind in result.phishing_indicators %}
+                    <li class="indicator-item"><i class="fas fa-exclamation-circle text-warning"></i><span>{{ ind }}</span></li>
+                    {% endfor %}
+                </ul>
+                {% else %}<p class="text-muted">No phishing indicators.</p>{% endif %}
+            </div>
+        </div>
+
+        <!-- Authentication -->
+        <div class="card">
+            <div class="card-header"><h2><i class="fas fa-key"></i> Authentication</h2></div>
+            <div class="card-body">
+                <div class="auth-results">
+                    <div class="auth-item"><span class="auth-label">SPF:</span><span class="badge {% if result.spf=='pass' %}badge-success{% elif result.spf=='fail' %}badge-danger{% else %}badge-secondary{% endif %}">{{ result.spf }}</span></div>
+                    <div class="auth-item"><span class="auth-label">DKIM:</span><span class="badge {% if result.dkim=='pass' %}badge-success{% elif result.dkim=='fail' %}badge-danger{% else %}badge-secondary{% endif %}">{{ result.dkim }}</span></div>
+                    <div class="auth-item"><span class="auth-label">DMARC:</span><span class="badge {% if result.dmarc=='pass' %}badge-success{% elif result.dmarc=='fail' %}badge-danger{% else %}badge-secondary{% endif %}">{{ result.dmarc }}</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- URLs -->
+        <div class="card full-width">
+            <div class="card-header"><h2><i class="fas fa-link"></i> URLs Extracted</h2></div>
+            <div class="card-body">
+                {% if result.urls and result.urls|length > 0 %}
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead><tr><th>URL</th><th>Status</th><th>Notes</th></tr></thead>
+                        <tbody>
+                            {% for u in result.urls %}
+                            <tr>
+                                <td class="mono url-cell">{{ u.url if u is mapping else u }}</td>
+                                <td><span class="badge {% if u is mapping and u.suspicious %}badge-danger{% else %}badge-secondary{% endif %}">{{ 'Suspicious' if u is mapping and u.suspicious else 'OK' }}</span></td>
+                                <td>{{ u.note if u is mapping and u.note else '-' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}<p class="text-muted">No URLs found.</p>{% endif %}
+            </div>
+        </div>
+
+        <!-- NLP -->
+        <div class="card full-width">
+            <div class="card-header"><h2><i class="fas fa-brain"></i> NLP Analysis</h2></div>
+            <div class="card-body">
+                <div class="nlp-grid">
+                    <div class="nlp-item"><h4>Sentiment</h4><span class="sentiment-value">{{ result.sentiment }} ({{ result.sentiment_score }})</span></div>
+                    <div class="nlp-item"><h4>Urgency</h4><span class="urgency-badge urgency-{{ result.urgency|lower }}">{{ result.urgency }}</span></div>
+                    <div class="nlp-item"><h4>Manipulation</h4><span class="manipulation-score">{{ result.manipulation_score }}/10</span></div>
+                </div>
+                {% if result.keywords and result.keywords|length > 0 %}
+                <div class="keywords-section"><h4>Suspicious Keywords</h4><div class="keyword-tags">{% for kw in result.keywords %}<span class="keyword-tag">{{ kw }}</span>{% endfor %}</div></div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+        <!-- Action Buttons -->
+    <div class="results-actions">
+        <a href="{{ url_for('download_pdf', analysis_id=result.id) }}" class="btn btn-primary">
+            <i class="fas fa-file-pdf"></i> Download PDF Report
+        </a>
+        <a href="{{ url_for('download_report', analysis_id=result.id) }}" class="btn btn-outline">
+            <i class="fas fa-file-code"></i> Download JSON
+        </a>
+        <a href="{{ url_for('upload') }}" class="btn btn-outline">
+            <i class="fas fa-plus"></i> New Analysis
+        </a>
+        <a href="{{ url_for('history') }}" class="btn btn-outline">
+            <i class="fas fa-list"></i> History
+        </a>
+    </div>
+</div>
+{% endblock %}

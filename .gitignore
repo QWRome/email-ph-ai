@@ -1,0 +1,93 @@
+# Environment
+.env
+.env.local
+.venv
+venv/
+env/
+ENV/
+*.vscode
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+forensics.db
+
+# Application data
+uploads/
+logs/
+evidence/original/*
+!evidence/original/.gitkeep
+evidence/working_copies/
+evidence/chain_of_custody/
+
+# Reports (generated)
+reports/*.json
+reports/*.pdf
+
+# Local training data and generated model copies
+dataset/
+models/*
+!models/.gitkeep
+!models/ensemble_config.pkl
+!models/nb_classifier.pkl
+!models/rf_classifier.pkl
+!models/rf_feature_names.pkl
+!models/tfidf_vectorizer.pkl
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Vercel
+.vercel
+.vercel/**
+
+# Test
+.pytest_cache/
+htmlcov/
+.coverage
+
+Scripts/

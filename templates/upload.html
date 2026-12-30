@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Analyze Email{% endblock %}
+{% block page_title %}Analyze Email{% endblock %}
+{% block breadcrumb %}Home / Analyze{% endblock %}
+
+{% block content %}
+<div class="upload-container">
+    <div class="card">
+        <div class="card-header"><h2><i class="fas fa-microscope"></i> Email Forensic Analysis</h2></div>
+        <div class="card-body">
+            <div class="tab-container">
+                <div class="tab-buttons">
+                    <button class="tab-btn active" data-tab="tab-file"><i class="fas fa-file-upload"></i> Upload File</button>
+                    <button class="tab-btn" data-tab="tab-text"><i class="fas fa-paste"></i> Paste Text</button>
+                    <button class="tab-btn" data-tab="tab-headers"><i class="fas fa-code"></i> Raw Headers</button>
+                </div>
+
+                <!-- File Upload -->
+                <div class="tab-content active" id="tab-file">
+                    <form action="{{ url_for('analyze') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+                        <input type="hidden" name="method" value="file">
+                        <div class="upload-zone" id="dropZone">
+                            <div class="upload-icon"><i class="fas fa-cloud-arrow-up"></i></div>
+                            <h3>Drag & Drop Email File</h3>
+                            <p>or click to browse</p>
+                            <p class="upload-hint">Supports .eml and .txt (Max 25MB)</p>
+                            <input type="file" name="email_file" id="fileInput" accept=".eml,.txt" hidden>
+                        </div>
+                        <div class="file-preview" id="filePreview" style="display:none">
+                            <div class="file-info"><i class="fas fa-file-lines"></i><div><span class="file-name" id="fileName"></span><span class="file-size" id="fileSize"></span></div></div>
+                            <button type="button" class="btn btn-sm btn-danger" id="removeFile"><i class="fas fa-trash"></i></button>
+                        </div>
+                        <div class="metadata-section">
+                            <h3><i class="fas fa-folder-open"></i> Case Information</h3>
+                            <div class="form-row">
+                                <div class="form-group third"><label>Case ID:</label><input type="text" name="case_id" placeholder="CASE-2024-001"></div>
+                                <div class="form-group third"><label>Examiner:</label><input type="text" name="examiner" placeholder="Analyst" value="Analyst"></div>
+                                <div class="form-group third"><label>Priority:</label><select title="selects" name="priority"><option value="medium" selected>Medium</option><option value="low">Low</option><option value="high">High</option><option value="critical">Critical</option></select></div>
+                            </div>
+                        </div>
+                        <div class="form-actions"><button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-search"></i> Start Forensic Analysis</button></div>
+                    </form>
+                </div>
+
+                <!-- Text Paste -->
+                <div class="tab-content" id="tab-text">
+                    <form action="{{ url_for('analyze') }}" method="POST" id="textForm">
+                        <input type="hidden" name="method" value="text">
+                        <div class="form-group"><label>Email Content:</label><textarea name="email_text" rows="15" placeholder="Paste the complete email content here..." required></textarea></div>
+                        <div class="form-row">
+                            <div class="form-group half"><label>Case ID:</label><input type="text" name="case_id" placeholder="CASE-2024-001"></div>
+                            <div class="form-group half"><label>Examiner:</label><input type="text" name="examiner" placeholder="Analyst" value="Analyst"></div>
+                        </div>
+                        <div class="form-actions"><button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-search"></i> Analyze Text</button></div>
+                    </form>
+                </div>
+
+                <!-- Raw Headers -->
+                <div class="tab-content" id="tab-headers">
+                    <form action="{{ url_for('analyze') }}" method="POST" id="headersForm">
+                        <input type="hidden" name="method" value="headers">
+                        <div class="form-group"><label>Email Headers:</label><textarea name="email_headers" rows="10" class="mono-text" placeholder="Paste raw headers..." required></textarea></div>
+                        <div class="form-group"><label>Email Body:</label><textarea name="email_body" rows="8" placeholder="Paste email body..."></textarea></div>
+                        <div class="form-row">
+                            <div class="form-group half"><label>Case ID:</label><input type="text" name="case_id" placeholder="CASE-2024-001"></div>
+                            <div class="form-group half"><label>Examiner:</label><input type="text" name="examiner" placeholder="Analyst" value="Analyst"></div>
+                        </div>
+                        <div class="form-actions"><button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-search"></i> Analyze Headers</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h2><i class="fas fa-diagram-project"></i> Forensic Pipeline</h2></div>
+        <div class="card-body">
+            <div class="pipeline-steps">
+                <div class="pipeline-step"><div class="step-number">1</div><div class="step-info"><h4>Acquisition</h4><p>Evidence hashing & preservation</p></div></div>
+                <div class="pipeline-connector"><i class="fas fa-arrow-right"></i></div>
+                <div class="pipeline-step"><div class="step-number">2</div><div class="step-info"><h4>Extraction</h4><p>Header & NLP analysis</p></div></div>
+                <div class="pipeline-connector"><i class="fas fa-arrow-right"></i></div>
+                <div class="pipeline-step"><div class="step-number">3</div><div class="step-info"><h4>Classification</h4><p>ML phishing detection</p></div></div>
+                <div class="pipeline-connector"><i class="fas fa-arrow-right"></i></div>
+                <div class="pipeline-step"><div class="step-number">4</div><div class="step-info"><h4>IOC Analysis</h4><p>Threat indicators</p></div></div>
+                <div class="pipeline-connector"><i class="fas fa-arrow-right"></i></div>
+                <div class="pipeline-step"><div class="step-number">5</div><div class="step-info"><h4>Reporting</h4><p>Forensic report</p></div></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const dz=document.getElementById('dropZone'),fi=document.getElementById('fileInput'),fp=document.getElementById('filePreview');
+if(dz){
+    dz.addEventListener('click',()=>fi.click());
+    dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag-over')});
+    dz.addEventListener('dragleave',()=>dz.classList.remove('drag-over'));
+    dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag-over');fi.files=e.dataTransfer.files;showFile(e.dataTransfer.files[0])});
+    fi.addEventListener('change',e=>{if(e.target.files.length)showFile(e.target.files[0])});
+}
+function showFile(f){document.getElementById('fileName').textContent=f.name;document.getElementById('fileSize').textContent=(f.size/1024).toFixed(1)+' KB';fp.style.display='flex';dz.style.display='none'}
+document.getElementById('removeFile')?.addEventListener('click',()=>{fi.value='';fp.style.display='none';dz.style.display='flex'});
+</script>
+{% endblock %}

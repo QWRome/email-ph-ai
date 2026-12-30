@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Email Forensics AI{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block breadcrumb %}Home / Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <div class="stats-row">
+        <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-envelope-open-text"></i></div><div class="stat-info"><h3>{{ stats.total_analyzed }}</h3><p>Emails Analyzed</p></div></div>
+        <div class="stat-card"><div class="stat-icon red"><i class="fas fa-skull-crossbones"></i></div><div class="stat-info"><h3>{{ stats.phishing_detected }}</h3><p>Phishing Detected</p></div></div>
+        <div class="stat-card"><div class="stat-icon green"><i class="fas fa-check-circle"></i></div><div class="stat-info"><h3>{{ stats.legitimate }}</h3><p>Legitimate</p></div></div>
+        <div class="stat-card"><div class="stat-icon orange"><i class="fas fa-exclamation-triangle"></i></div><div class="stat-info"><h3>{{ stats.high_risk }}</h3><p>High Risk</p></div></div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h2><i class="fas fa-bolt"></i> Quick Analysis</h2></div>
+        <div class="card-body">
+            <form action="{{ url_for('analyze') }}" method="POST" id="quickForm">
+                <input type="hidden" name="method" value="text">
+                <div class="form-group">
+                    <label for="quickEmail">Paste email content:</label>
+                    <textarea id="quickEmail" name="email_text" rows="6" placeholder="Paste the full email text here..." required></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label for="qCase">Case ID (optional):</label>
+                        <input type="text" id="qCase" name="case_id" placeholder="CASE-2024-001">
+                    </div>
+                    <div class="form-group half">
+                        <label for="qExam">Examiner:</label>
+                        <input type="text" id="qExam" name="examiner" value="Analyst">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-microscope"></i> Analyze Now</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h2><i class="fas fa-clock"></i> Recent Analyses</h2><a href="{{ url_for('history') }}" class="btn btn-outline btn-sm">View All</a></div>
+        <div class="card-body">
+            {% if recent_analyses and recent_analyses|length > 0 %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead><tr><th>Date</th><th>Subject</th><th>Verdict</th><th>Confidence</th><th>Risk</th><th></th></tr></thead>
+                    <tbody>
+                        {% for a in recent_analyses %}
+                        <tr>
+                            <td class="date-cell">{{ a.timestamp }}</td>
+                            <td class="subject-cell">{{ a.subject or 'N/A' }}</td>
+                            <td><span class="badge {% if a.verdict=='Phishing' %}badge-danger{% else %}badge-success{% endif %}">{{ a.verdict }}</span></td>
+                            <td><div class="confidence-bar"><div class="confidence-fill" style="width:{{ a.confidence }}%"></div><span>{{ a.confidence }}%</span></div></td>
+                            <td><span class="risk-indicator risk-{{ a.risk_level|lower if a.risk_level else 'low' }}">{{ a.risk_level or 'low' }}</span></td>
+                            <td><a href="{{ url_for('results', analysis_id=a.id) }}" class="btn btn-sm btn-outline"><i class="fas fa-eye"></i></a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state"><i class="fas fa-inbox"></i><h3>No analyses yet</h3><p>Paste email content above or upload a file to begin.</p></div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

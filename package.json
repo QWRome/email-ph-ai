@@ -1,0 +1,21 @@
+{
+  "name": "email-forensics-ai",
+  "version": "1.0.0",
+  "description": "Email Forensics AI - Phishing Detection System",
+  "scripts": {
+    "build": "echo 'Build complete'",
+    "start": "python app.py",
+    "dev": "python app.py"
+  },
+  "keywords": [
+    "forensics",
+    "email",
+    "phishing",
+    "ai"
+  ],
+  "author": "Roselinemaria Ekwe",
+  "license": "MIT",
+  "engines": {
+    "node": "24.x"
+  }
+}

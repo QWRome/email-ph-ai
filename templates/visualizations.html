@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block title %}Model Visualizations — Email Forensics AI{% endblock %}
+{% block page_title %}Model Visualizations{% endblock %}
+{% block breadcrumb %}Home / Visualizations{% endblock %}
+
+{% block content %}
+<div class="vis-container">
+    <!-- Header Card -->
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fas fa-chart-line"></i> Training &amp; Evaluation Visualizations</h2>
+            <span class="record-count">{{ images|length }} charts</span>
+        </div>
+        <div class="card-body">
+            <p class="text-muted" style="margin-bottom:0">
+                These visualizations were generated during model training. They document the performance
+                characteristics of each classifier in the ensemble pipeline. Click any image to view full size,
+                or use the download button to save as PNG.
+            </p>
+        </div>
+    </div>
+
+    {% if images and images|length > 0 %}
+    <!-- Visualization Grid -->
+    <div class="vis-grid">
+        {% for img in images %}
+        <div class="card vis-card">
+            <div class="card-header">
+                <h2><i class="fas fa-chart-area"></i> {{ img.title }}</h2>
+                <a href="{{ url_for('serve_visualization', filename=img.filename, download=1) }}"
+                   class="btn btn-sm btn-outline" title="Download PNG">
+                    <i class="fas fa-download"></i> PNG
+                </a>
+            </div>
+            <div class="card-body vis-body">
+                <div class="vis-image-wrapper" style="cursor: pointer;" onclick="openModal('{{ url_for('serve_visualization', filename=img.filename) }}','{{ img.title }}')">
+                    <img src="{{ url_for('serve_visualization', filename=img.filename) }}"
+                         alt="{{ img.title }}" class="vis-image" loading="lazy">
+                    <div class="vis-overlay">
+                        <i class="fas fa-expand"></i> Click to enlarge.
+                    </div>
+                </div>
+                {% if img.description %}
+                <p class="vis-description">{{ img.description }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Download All -->
+    <div class="vis-actions">
+        <p class="text-muted">Individual charts can be downloaded using the button on each card.</p>
+    </div>
+
+    {% else %}
+    <div class="card">
+        <div class="card-body">
+            <div class="empty-state">
+                <i class="fas fa-chart-bar"></i>
+                <h3>No visualizations found</h3>
+                <p>Train the model to generate evaluation charts.</p>
+                <code style="display:block;margin:16px auto;color:var(--accent-blue);font-size:0.95rem;">
+                    python train_model.py
+                </code>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Fullscreen Modal -->
+<div class="vis-modal" id="visModal" onclick="closeModal()">
+    <div class="vis-modal-content" onclick="event.stopPropagation()">
+        <div class="vis-modal-header">
+            <h3 id="modalTitle"></h3>
+            <button onclick="closeModal()" class="vis-modal-close"><i class="fas fa-times"></i></button>
+        </div>
+        <img id="modalImage" src="" alt="">
+        <div class="vis-modal-actions">
+            <a id="modalDownload" href="" download class="btn btn-primary btn-sm">
+                <i class="fas fa-download"></i> Download PNG
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+.vis-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
+    gap: 24px;
+}
+.vis-card {
+    overflow: hidden;
+}
+.vis-body {
+    padding: 0 !important;
+}
+.vis-image-wrapper {
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    background: var(--bg-input);
+}
+.vis-image {
+    width: 100%;
+    height: auto;
+    display: block;
+    transition: transform 0.3s ease;
+}
+.vis-image-wrapper:hover .vis-image {
+    transform: scale(1.02);
+}
+.vis-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 12px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.7));
+    color: white;
+    font-size: 0.85rem;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+.vis-image-wrapper:hover .vis-overlay {
+    opacity: 1;
+}
+.vis-description {
+    padding: 16px 20px;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    border-top: 1px solid var(--border-light);
+}
+.vis-actions {
+    text-align: center;
+    margin-top: 24px;
+}
+
+/* Modal */
+.vis-modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.vis-modal.active {
+    display: flex;
+}
+.vis-modal-content {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    max-width: 90vw;
+    max-height: 90vh;
+    overflow: auto;
+}
+.vis-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-color);
+}
+.vis-modal-header h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+.vis-modal-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+    transition: var(--transition);
+}
+.vis-modal-close:hover {
+    background: var(--bg-input);
+    color: var(--text-primary);
+}
+.vis-modal-content img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+.vis-modal-actions {
+    padding: 12px 20px;
+    text-align: right;
+    border-top: 1px solid var(--border-color);
+}
+
+@media (max-width: 768px) {
+    .vis-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function openModal(src, title) {
+    const modal = document.getElementById('visModal');
+    document.getElementById('modalImage').src = src;
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalDownload').href = src + '?download=1';
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+    document.getElementById('visModal').classList.remove('active');
+    document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+});
+</script>
+{% endblock %}
