@@ -20,13 +20,14 @@ import hashlib
 import json
 import os
 from datetime import datetime
+import config
 
 
 class AuditLogger:
 
-    def __init__(self):
-        self.log_dir = 'logs'
-        self.coc_dir = os.path.join('evidence', 'chain_of_custody')
+    def __init__(self, log_folder=None):
+        self.log_dir = config.LOGS_DIR
+        self.coc_dir = config.CHAIN_OF_CUSTODY_DIR
         os.makedirs(self.log_dir, exist_ok=True)
         os.makedirs(self.coc_dir, exist_ok=True)
         self.log_file = os.path.join(self.log_dir, 'audit.log')

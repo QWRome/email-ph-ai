@@ -14,7 +14,7 @@ from flask import (
 from flask_cors import CORS
 from werkzeug.utils import secure_filename
 
-from config import Config
+from config import Config, UPLOAD_DIR, EVIDENCE_DIR, REPORTS_DIR, LOGS_DIR
 from db import init_db, get_db, close_db
 
 # ── App Setup ────────────────────────────────────────────
@@ -22,8 +22,15 @@ app = Flask(__name__)
 app.config.from_object(Config)
 CORS(app)
 
-for d in ['uploads', 'evidence/original', 'evidence/working_copies',
-          'evidence/chain_of_custody', 'reports', 'logs', 'models']:
+for d in [
+    UPLOAD_DIR,
+    os.path.join(EVIDENCE_DIR, 'original'),
+    os.path.join(EVIDENCE_DIR, 'working_copies'),
+    os.path.join(EVIDENCE_DIR, 'chain_of_custody'),
+    REPORTS_DIR,
+    LOGS_DIR,
+    app.config['MODELS_DIR'],
+]:
     os.makedirs(d, exist_ok=True)
 
 try:
@@ -413,7 +420,7 @@ def analyze():
                 return redirect(url_for('upload'))
             if f and allowed_file(f.filename):
                 fname = secure_filename(f.filename)
-                fpath = os.path.join('uploads', fname)
+                fpath = os.path.join(UPLOAD_DIR, fname)
                 f.save(fpath)
                 with open(fpath, 'r', encoding='utf-8', errors='ignore') as fh:
                     email_text = fh.read()
@@ -510,7 +517,7 @@ def export_audit():
                 db.execute("SELECT * FROM audit_log LIMIT 0").description]
         data = [dict(zip(cols, row)) for row in rows]
         path = os.path.join(
-            'reports',
+            REPORTS_DIR,
             f'audit_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json')
         with open(path, 'w') as f:
             json.dump({'exported': datetime.now().isoformat(),
@@ -524,7 +531,7 @@ def export_audit():
 
 @app.route('/download-report/<analysis_id>')
 def download_report(analysis_id):
-    path = os.path.join('reports', f'report_{analysis_id}.json')
+    path = os.path.join(REPORTS_DIR, f'report_{analysis_id}.json')
     if os.path.exists(path):
         return send_file(path, as_attachment=True,
                          download_name=f'forensic_report_{analysis_id}.json')
@@ -541,7 +548,7 @@ def download_report(analysis_id):
 @app.route('/download-pdf/<analysis_id>')
 def download_pdf(analysis_id):
     """Generate and download a PDF forensic report."""
-    pdf_path = os.path.join('reports', f'forensic_report_{analysis_id}.pdf')
+    pdf_path = os.path.join(REPORTS_DIR, f'forensic_report_{analysis_id}.pdf')
 
     # If already generated, serve it
     if os.path.exists(pdf_path):

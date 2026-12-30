@@ -26,6 +26,7 @@ Generates:
 import os
 import json
 from datetime import datetime
+import config
 
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm, inch
@@ -85,7 +86,7 @@ class ColorBox(Flowable):
 class ReportGenerator:
 
     def __init__(self):
-        self.reports_dir = 'reports'
+        self.reports_dir = config.REPORTS_DIR
         os.makedirs(self.reports_dir, exist_ok=True)
 
     # ══════════════════════════════════════════════════════

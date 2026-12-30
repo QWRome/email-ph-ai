@@ -18,8 +18,9 @@ import os
 import re
 import numpy as np
 import joblib
+import config
 
-MODEL_DIR = 'models'
+MODEL_DIR = config.MODELS_DIR
 DEFAULT_THRESHOLD = 0.39
 
 # Same keyword lists used during training (must match train_model.py)

@@ -5,8 +5,9 @@ SQLite database initialisation and connection helper.
 import sqlite3
 import os
 from flask import g
+from config import DATABASE_PATH
 
-DATABASE = 'forensics.db'
+DATABASE = DATABASE_PATH
 
 
 def get_db():

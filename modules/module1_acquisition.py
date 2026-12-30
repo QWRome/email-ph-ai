@@ -13,12 +13,13 @@ import hashlib
 import os
 import shutil
 from datetime import datetime
+import config
 
 
 class EmailAcquisition:
 
     def __init__(self):
-        self.evidence_dir = 'evidence'
+        self.evidence_dir = config.EVIDENCE_DIR
         for sub in ['original', 'working_copies', 'chain_of_custody']:
             os.makedirs(os.path.join(self.evidence_dir, sub), exist_ok=True)
 
