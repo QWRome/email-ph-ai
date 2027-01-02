@@ -48,6 +48,10 @@ a{color:var(--accent-blue);text-decoration:none;transition:var(--transition)}
 .theme-toggle{background:var(--bg-input);border:1px solid var(--border-color);color:var(--text-secondary);width:40px;height:40px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--transition);font-size:1rem}
 .theme-toggle:hover{color:var(--accent-yellow)}
 .content-wrapper{padding:32px}
+.privacy-banner{display:flex;align-items:flex-start;gap:14px;margin:20px 32px 0;padding:16px 20px;background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.45);border-left:4px solid var(--accent-orange);border-radius:var(--radius-sm);color:var(--text-primary)}
+.privacy-banner>i{color:var(--accent-orange);font-size:1.1rem;margin-top:3px}
+.privacy-banner strong{display:block;font-size:.95rem}
+.privacy-banner p{margin-top:4px;color:var(--text-secondary);font-size:.88rem}
 
 /* Flash */
 .flash-container{padding:16px 32px 0}
@@ -261,5 +265,5 @@ a{color:var(--accent-blue);text-decoration:none;transition:var(--transition)}
 @keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
 
 @media(max-width:1024px){.results-grid{grid-template-columns:1fr}.nlp-grid{grid-template-columns:1fr}.pipeline-steps{flex-direction:column}.pipeline-connector{transform:rotate(90deg)}.form-row{flex-direction:column;gap:0}}
-@media(max-width:768px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main-content{margin-left:0}.content-wrapper{padding:20px 16px}.top-bar{padding:0 16px}.stats-row{grid-template-columns:repeat(2,1fr)}.verdict-banner{flex-direction:column;text-align:center}.verdict-score{margin-left:0}.results-actions{flex-direction:column}.ioc-grid{grid-template-columns:1fr}}
+@media(max-width:768px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main-content{margin-left:0}.content-wrapper{padding:20px 16px}.top-bar{padding:0 16px}.privacy-banner{margin:16px 16px 0;padding:14px 16px}.stats-row{grid-template-columns:repeat(2,1fr)}.verdict-banner{flex-direction:column;text-align:center}.verdict-score{margin-left:0}.results-actions{flex-direction:column}.ioc-grid{grid-template-columns:1fr}}
 @media(max-width:480px){.stats-row{grid-template-columns:1fr}.tab-buttons{flex-direction:column}}

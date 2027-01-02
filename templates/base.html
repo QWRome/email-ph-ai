@@ -38,6 +38,14 @@
             </div>
         </header>
 
+        <aside class="privacy-banner" role="note" aria-label="Demo and data storage warning">
+            <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+            <div>
+                <strong>Public demo: test with sample/synthetic and non-sensitive emails only.</strong>
+                <p>Do not submit real, confidential, or personal emails. On Vercel, temporary storage is ephemeral: history will not persist across serverless cold starts or instances.</p>
+            </div>
+        </aside>
+
         {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
         <div class="flash-container">

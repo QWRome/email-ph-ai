@@ -2,7 +2,7 @@
 
 A local Flask prototype for exploring email phishing detection and basic forensic reporting. It combines a trained model ensemble with heuristic indicators and stores analysis history in SQLite.
 
-> **Status: experimental.** This is not a production service or a validated forensic tool. Do not use its results as the sole basis for security or legal decisions.
+> **Status: experimental.** This is not a production service or a validated forensic tool. Do not use its results as the sole basis for security or legal decisions. This is a demo prototype; test with sample/synthetic and non-sensitive emails only. On Vercel, temporary storage is ephemeral, so history will not persist across serverless cold starts or instances.
 
 ## What it does
 
@@ -110,7 +110,7 @@ Uploaded files are decoded as text before analysis and hashing, so the recorded 
 
 ## Deployment
 
-Vercel-related files are present, but deployment has not been validated. The current app relies on local SQLite and filesystem storage, which are not durable in serverless environments. See [DEPLOYMENT.md](./DEPLOYMENT.md) before attempting deployment.
+On Vercel, the app routes SQLite and filesystem storage to temporary paths (`/tmp`). This storage is **ephemeral**: analysis history and uploaded files are not durable and will not persist across serverless cold starts or instances. Treat the deployment as a public demo and use sample/synthetic, non-sensitive emails only. The current app's local SQLite and filesystem storage are not durable in serverless environments.
 
 ## License
 
